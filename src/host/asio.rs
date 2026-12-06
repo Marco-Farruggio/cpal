@@ -87,6 +87,18 @@ impl DeviceTrait for Device {
         Device::id(self)
     }
 
+    fn supports_input(&self) -> bool {
+        Device::supports_input(self)
+    }
+
+    fn supports_output(&self) -> bool {
+        Device::supports_output(self)
+    }
+
+    fn supports_duplex(&self) -> bool {
+        Device::supports_duplex(self)
+    }
+
     fn supported_input_configs(&self) -> Result<Self::SupportedInputConfigs, Error> {
         Device::supported_input_configs(self)
     }
