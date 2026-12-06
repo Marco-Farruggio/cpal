@@ -904,6 +904,22 @@ impl Device {
         })
     }
 
+    pub fn build_duplex_stream_raw<D, E>(
+        &self,
+        config: crate::DuplexStreamConfig,
+        input_sample_format: SampleFormat,
+        output_sample_format: SampleFormat,
+        data_callback: D,
+        error_callback: E,
+        timeout: Option<Duration>,
+    ) -> Result<Stream, Error>
+    where
+        D: FnMut(&Data, &mut Data, &crate::DuplexCallbackInfo) + Send + 'static,
+        E: FnMut(Error) + Send + 'static,
+    {
+        todo!()
+    }
+
     /// Create a new CPAL Input Stream.
     ///
     /// If there is no existing ASIO Input Stream it will be created.

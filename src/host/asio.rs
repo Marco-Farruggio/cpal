@@ -158,6 +158,30 @@ impl DeviceTrait for Device {
             timeout,
         )
     }
+
+    fn build_duplex_stream_raw<D, E>(
+        &self,
+        config: crate::DuplexStreamConfig,
+        input_sample_format: SampleFormat,
+        output_sample_format: SampleFormat,
+        data_callback: D,
+        error_callback: E,
+        timeout: Option<Duration>,
+    ) -> Result<Self::Stream, Error>
+    where
+        D: FnMut(&Data, &mut Data, &crate::DuplexCallbackInfo) + Send + 'static,
+        E: FnMut(Error) + Send + 'static,
+    {
+        Device::build_duplex_stream_raw(
+            self,
+            config,
+            input_sample_format,
+            output_sample_format,
+            data_callback,
+            error_callback,
+            timeout,
+        )
+    }
 }
 
 impl StreamTrait for Stream {
