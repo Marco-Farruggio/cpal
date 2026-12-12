@@ -1,6 +1,29 @@
 name: Platform Compilation Checks
 
-on: [push, pull_request]
+env:
+  IGNORED_PATHS: &ignore_paths
+    - "**.md"
+    - "docs/**"
+    - "LICENSE*"
+    - ".gitignore"
+    - "Dockerfile*"
+    - "Cross.toml"
+
+  LINUX_AUDIO_DEPS: >-
+    libasound2-dev
+    libjack-jackd2-dev
+    libdbus-1-dev
+    libpipewire-0.3-dev
+
+on:
+  push:
+    branches: [master, develop]
+    paths-ignore: *ignore_paths
+  pull_request:
+    branches: [master, develop]
+    paths-ignore: *ignore_paths
+  release:
+    types: [published]
 
 jobs:
   check:
@@ -22,14 +45,11 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            libasound2-dev \
-            libjack-jackd2-dev \
-            libdbus-1-dev \
-            libpipewire-0.3-dev
+          sudo apt-get install -y ${{ env.LINUX_AUDIO_DEPS }}
 
       # Ensures the ASIO SDK is downloaded properly on windows with the asio feature enabled (uses the modular action)
       - name: Setup ASIO SDK
+        if: runner.os == 'Windows' && matrix.features == 'all'
         uses: ./.github/actions/setup-asio
 
         # Finally, after all the preperation, run the actual cargo check, (conditional based off of matrix.features being all/default)
