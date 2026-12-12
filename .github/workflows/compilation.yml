@@ -1,0 +1,43 @@
+name: Platform Compilation Checks
+
+on: [push, pull_request]
+
+jobs:
+  check:
+    name: cargo check (${{ matrix.os }}, features: ${{ matrix.features }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        features: [default, all, none]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      # Runs on Linux, installs all development files for alsa, pipewire, dbus, and jack
+      - name: Install Linux audio dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libasound2-dev \
+            libjack-jackd2-dev \
+            libdbus-1-dev \
+            libpipewire-0.3-dev
+
+      # Ensures the ASIO SDK is downloaded properly on windows with the asio feature enabled (uses the modular action)
+      - name: Setup ASIO SDK
+        uses: ./.github/actions/setup-asio
+
+        # Finally, after all the preperation, run the actual cargo check, (conditional based off of matrix.features being all/default)
+      - name: Run cargo check
+        shell: bash
+        run: |
+          case "${{ matrix.features }}" in
+            all)     cargo check --all-targets --all-features ;;
+            none)    cargo check --all-targets --no-default-features ;;
+            default) cargo check --all-targets ;;
+          esac
